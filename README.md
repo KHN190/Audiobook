@@ -1,6 +1,6 @@
-# PDF → Audiobook Pipeline
+# PDF → Audiobook
 
-Converts a scanned PDF book to MP3 audiobooks using [Kokoro TTS](https://github.com/hexgrad/kokoro) (local, free, high quality). Includes a manual text validation step between extraction and synthesis.
+Converts a scanned PDF book to MP3 audiobooks using [Kokoro TTS](https://github.com/hexgrad/kokoro).
 
 ## Requirements
 
@@ -16,15 +16,17 @@ python3.11 -m venv .venv
 
 ## Workflow
 
-### 1. Extract — PDF → `chapters/*.txt`
+### Extract
+
+PDF → `chapters/*.txt`
 
 ```bash
 .venv/bin/python pipeline.py extract book.pdf
 ```
 
-Detects chapter boundaries by font size and heading patterns. Skips plate pages, library stamps, and front/back matter. Each chapter is saved as a numbered text file with a metadata header.
+### Review
 
-### 2. Review — edit `chapters/*.txt` manually
+Optional: edit `chapters/*.txt` manually.
 
 Open the `.txt` files in any editor. The header lines (starting with `#`) control per-chapter settings:
 
@@ -44,44 +46,37 @@ Open the `.txt` files in any editor. The header lines (starting with `#`) contro
 | `am_adam` | American male, lighter |
 | `af_heart` | American female |
 
-You can also add `# Speed: 0.9` to slow down a specific chapter.
+Add `# Speed: 0.9` to slow down a specific chapter.
 
-### 3. Normalize — clean text for TTS (optional)
+### Normalize
 
 ```bash
 .venv/bin/python pipeline.py normalize        # all chapters
 .venv/bin/python pipeline.py normalize 2      # chapter 2 only
 ```
 
-Fixes OCR artifacts, abbreviations, symbols, hyphenated line breaks, and plate-number noise from scanned art books. Runs paragraph reflow so wrapped lines become continuous sentences.
+### Synthesize
 
-### 4. Synthesize — `chapters/*.txt` → `output/*.mp3`
+`chapters/*.txt` → `output/*.mp3`
 
 ```bash
 .venv/bin/python pipeline.py synthesize       # all chapters
 .venv/bin/python pipeline.py synthesize 1     # chapter 1 only (good for testing)
 ```
 
-Chapters longer than `MAX_CHAPTER_WORDS` (default: 4000) are automatically split at paragraph boundaries into `_part01.mp3`, `_part02.mp3`, etc. Source `.txt` files are never modified.
+Chapters longer than `MAX_CHAPTER_WORDS` (default: 4000) are automatically split at paragraph boundaries into `_part01.mp3`, `_part02.mp3`, etc.
 
-### Full unattended run
+### Or...
+
+Run everything:
 
 ```bash
 .venv/bin/python pipeline.py run book.pdf
 ```
 
-Runs extract → normalize → synthesize with no manual gate.
-
 ## Output
 
-```
-output/
-  01_opening.mp3
-  02_sculptors_part01.mp3
-  02_sculptors_part02.mp3
-  ...
-  10_mountain.mp3
-```
+`*.mp3` under `/output`.
 
 ## Configuration
 
