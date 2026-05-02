@@ -1,0 +1,15 @@
+# virtual environment
+.venv/
+
+# generated outputs (large files)
+output/
+chapters/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# macOS
+.DS_Store
+
+*.pdf
