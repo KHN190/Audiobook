@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gc
 import io
 import re
 from pathlib import Path
@@ -9,6 +10,15 @@ import soundfile as sf
 from pydub import AudioSegment
 
 from config import OUTPUT_DIR, MAX_CHAPTER_WORDS
+
+
+def _free_mps():
+    try:
+        import torch
+        if torch.backends.mps.is_available():
+            torch.mps.empty_cache()
+    except Exception:
+        pass
 
 _DEVICE = "mps"
 _MAX_CHARS_PER_CALL = 300
@@ -119,6 +129,7 @@ def _generate_one(text: str, voice_sample: str | None, model) -> np.ndarray:
         audio = wav.squeeze().cpu().numpy()
     except AttributeError:
         audio = np.array(wav).squeeze()
+    del wav
     if audio.ndim > 1:
         audio = audio[0]
     return audio.astype(np.float32)
@@ -132,19 +143,40 @@ def _synth_text(
 ) -> float:
     utterances = _split_sentences(text, _MAX_CHARS_PER_CALL)
     total = len(utterances)
-    chunks: list[np.ndarray] = []
-    print(f"     {total} chunks")
+    print(f"     {total} utterances")
 
+    tmp_dir = mp3_path.parent / ".tmp"
+    tmp_dir.mkdir(exist_ok=True)
+    stem = mp3_path.stem
+
+    chunks: list[np.ndarray] = []
     for i, utt in enumerate(utterances, 1):
-        print(f"     utterance {i}/{total}: {len(utt)} chars...", end="\r", flush=True)
-        chunks.append(_generate_one(utt, voice_sample, model))
+        tmp_path = tmp_dir / f"{stem}_utt{i:04d}.npy"
+        if tmp_path.exists():
+            print(f"     utterance {i}/{total}: resuming from cache", end="\r", flush=True)
+            chunks.append(np.load(str(tmp_path)))
+        else:
+            print(f"     utterance {i}/{total}: {len(utt)} chars...", end="\r", flush=True)
+            audio = _generate_one(utt, voice_sample, model)
+            np.save(str(tmp_path), audio)
+            chunks.append(audio)
+            _free_mps()
 
     print()
     if not chunks:
         return 0.0
 
     audio = np.concatenate(chunks)
+    del chunks
+    gc.collect()
+    _free_mps()
     duration = _write_mp3(audio, model.sr, mp3_path)
+    del audio
+
+    for i in range(1, total + 1):
+        tmp_path = tmp_dir / f"{stem}_utt{i:04d}.npy"
+        tmp_path.unlink(missing_ok=True)
+
     print(f"     saved {mp3_path.name}  ({duration/60:.1f} min)")
     return duration
 
@@ -192,7 +224,14 @@ def synthesize_chapter(
         else:
             mp3_path = output_dir / f"{txt_path.stem}_part{idx:02d}.mp3"
 
+        if mp3_path.exists():
+            print(f"     skipping (already exists): {mp3_path.name}")
+            results.append(mp3_path)
+            continue
+
         duration = _synth_text(chunk, voice_sample, mp3_path, model)
+        _free_mps()
+        gc.collect()
         if duration > 0:
             results.append(mp3_path)
 
