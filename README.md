@@ -6,7 +6,7 @@ I originally used an excerpt of Isamu Noguchi's talk, to generate his own autobi
 
 [![Isamu Noguchi Talk](https://img.youtube.com/vi/7Y05dzPTnq8/0.jpg)](https://www.youtube.com/watch?v=7Y05dzPTnq8)
 
-Here's where you can listen to him talking about [himself](voice_sample/chapter01.mp3)
+Here's where you can listen to him talking about [himself](voice_samples/chapter01.mp3)
 
 ## Requirements
 
