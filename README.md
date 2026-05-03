@@ -1,12 +1,12 @@
-# PDF → Audiobook
+# Audiobook
 
-Converts a scanned PDF book to MP3 audiobooks using [Kokoro TTS](https://github.com/hexgrad/kokoro) or [Chatterbox TTS](https://github.com/resemble-ai/chatterbox) (voice cloning).
+Converts a scanned PDF book to MP3 audiobooks using [Kokoro TTS](https://github.com/hexgrad/kokoro), or [Chatterbox TTS](https://github.com/resemble-ai/chatterbox) with customized voice.
 
 I originally used an excerpt of Isamu Noguchi's talk, to generate his own autobigraphy.
 
 [![Isamu Noguchi Talk](https://img.youtube.com/vi/7Y05dzPTnq8/0.jpg)](https://www.youtube.com/watch?v=7Y05dzPTnq8)
 
-Here's where you can listen to him talking about [himself](voice_sample/chapter01.mp3)
+Here's where you can listen to him talking about [himself](voice_samples/chapter01.mp3)
 
 ## Requirements
 
@@ -24,6 +24,18 @@ python3.11 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
+## TLDR;
+
+Run everything:
+
+```bash
+# Kokoro TTS
+.venv/bin/python pipeline.py run book.pdf
+
+# Chatterbox TTS
+.venv/bin/python pipeline.py run book.pdf --engine chatterbox --voice-sample /path/to/speaker.wav # or .mp3
+```
+
 ## Workflow
 
 ### Extract
@@ -38,7 +50,7 @@ PDF → `chapters/*.txt`
 
 Optional: edit `chapters/*.txt` manually.
 
-Open the `.txt` files in any editor. The header lines (starting with `#`) control per-chapter settings:
+The header lines (starting with `#`) control per-chapter settings:
 
 ```
 # Chapter Title
@@ -81,21 +93,7 @@ Add `# Speed: 0.9` to slow down a specific chapter.
 
 Chapters longer than `MAX_CHAPTER_WORDS` (default: 4000) are automatically split at paragraph boundaries into `_part01.mp3`, `_part02.mp3`, etc.
 
-### Or...
-
-Run everything:
-
-```bash
-# Kokoro TTS
-.venv/bin/python pipeline.py run book.pdf
-
-# Chatterbox TTS
-.venv/bin/python pipeline.py run book.pdf --engine chatterbox --voice-sample /path/to/speaker.wav # or .mp3
-```
-
-## Output
-
-`*.mp3` under `/output`.
+Outputs are `*.mp3` under `/output`.
 
 ## Configuration
 
