@@ -1,11 +1,15 @@
 # PDF → Audiobook
 
-Converts a scanned PDF book to MP3 audiobooks using [Kokoro TTS](https://github.com/hexgrad/kokoro).
+Converts a scanned PDF book to MP3 audiobooks using [Kokoro TTS](https://github.com/hexgrad/kokoro) or [Chatterbox TTS](https://github.com/resemble-ai/chatterbox) (voice cloning).
 
 ## Requirements
 
-- Python 3.11+ (via Homebrew: `brew install python@3.11`)
-- ffmpeg (`brew install ffmpeg`)
+- Python 3.11+
+- ffmpeg
+
+```bash
+brew install python@3.11 ffmpeg
+```
 
 ## Setup
 
@@ -60,8 +64,13 @@ Add `# Speed: 0.9` to slow down a specific chapter.
 `chapters/*.txt` → `output/*.mp3`
 
 ```bash
+# Kokoro TTS (default)
 .venv/bin/python pipeline.py synthesize       # all chapters
 .venv/bin/python pipeline.py synthesize 1     # chapter 1 only (good for testing)
+
+# Chatterbox TTS — voice cloning from a reference audio file
+.venv/bin/python pipeline.py synthesize --engine chatterbox --voice-sample /path/to/speaker.wav
+.venv/bin/python pipeline.py synthesize 1 --engine chatterbox --voice-sample /path/to/speaker.wav
 ```
 
 Chapters longer than `MAX_CHAPTER_WORDS` (default: 4000) are automatically split at paragraph boundaries into `_part01.mp3`, `_part02.mp3`, etc.
@@ -71,7 +80,11 @@ Chapters longer than `MAX_CHAPTER_WORDS` (default: 4000) are automatically split
 Run everything:
 
 ```bash
+# Kokoro TTS
 .venv/bin/python pipeline.py run book.pdf
+
+# Chatterbox TTS
+.venv/bin/python pipeline.py run book.pdf --engine chatterbox --voice-sample /path/to/speaker.wav # or .mp3
 ```
 
 ## Output
