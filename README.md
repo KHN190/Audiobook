@@ -2,6 +2,12 @@
 
 Converts a scanned PDF book to MP3 audiobooks using [Kokoro TTS](https://github.com/hexgrad/kokoro) or [Chatterbox TTS](https://github.com/resemble-ai/chatterbox) (voice cloning).
 
+I originally used an excerpt of Isamu Noguchi's talk, to generate his own autobigraphy.
+
+[![Isamu Noguchi Talk](https://img.youtube.com/vi/7Y05dzPTnq8/0.jpg)](https://www.youtube.com/watch?v=7Y05dzPTnq8)
+
+Here's where you can listen to him talking about [himself](voice_sample/chapter01.mp3)
+
 ## Requirements
 
 - Python 3.11+
